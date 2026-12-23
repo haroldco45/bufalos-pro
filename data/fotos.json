@@ -1,1 +1,14 @@
-{"v":1,"fotos":[]}
+{
+ "v": 1,
+ "fecha": "2026-12-23T22:23:59.273Z",
+ "fotos": [
+  {
+   "archivo": "fotos/web/jafarabadi-1.jpg",
+   "tema": "jafarabadi",
+   "titulo": "Jafarabadi buffalo in village",
+   "autor": "संतोष गोरे",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg"
+  }
+ ]
+}
