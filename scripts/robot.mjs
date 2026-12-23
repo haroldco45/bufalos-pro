@@ -4,6 +4,8 @@ import { execSync } from "node:child_process";
 const BUSQUEDAS=[["búfalos ganadería Colombia","es"],["Asobúfalos","es"],["precio búfalos subasta","es"],["leche de búfala","es"],["bufalinos ICA","es"],["bufaleros Córdoba OR Sucre OR Antioquia OR Santander","es"],["water buffalo farming","en"],["buffalo milk mozzarella producers","en"]];
 const B=/buffal|b[uú]fal|bufal|bubal|carabao|kerbau|kalabaw|murrah/i;
 const FOTOS=[["Murrah buffalo","murrah",/murrah/i],["Murrah","murrah",/murrah/i],["bufala mediterranea italiana","mediterranea",/buf[ae]l/i],["bufale Paestum OR Caserta OR Battipaglia","mediterranea",/bufal[aei]/i],["Italian water buffalo","mediterranea",/buffalo/i],["Jafarabadi buffalo","jafarabadi",/jaf+[ae]r+abadi/i],["carabao","carabao",/carabao|kalabaw/i],["buffalo calf India","bucerro",/cal(f|ves)|baby/i],["water buffalo calf","bucerro",/cal(f|ves)|baby/i],["milking buffalo","ordeno",/milk/i],["water buffalo herd","hato",B],["domestic water buffalo farm","hato",B],["water buffaloes bathing","bano",B],["water buffalo mud","bano",B],["búfalos de agua","colombia",/b[uú]falos?/i],["búfalo Colombia","colombia",/b[uú]falos?/i]];
+// Fotos revisadas que no sirven
+const VETADAS=/^(sin vetadas)$/i;
 const UA={"User-Agent":"BufalosProBot/1.0 (Vibras Positivas HM; github.com/haroldco45/bufalos-pro)"};
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 // Wikimedia limita las descargas seguidas: va despacio y reintenta
@@ -26,9 +28,9 @@ async function noticias([q,idioma]){
  });
 }
 async function buscarFotos(q,re){
- const pag={};let sigue={};
- for(let v=0;v<12&&sigue;v++){const r=await pedir("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({...sigue,action:"query",format:"json",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"30",prop:"imageinfo",iiprop:"url|size|extmetadata|mime",iiextmetadatafilter:"Artist|LicenseShortName",iiurlwidth:"1280"}));
-  const j=await r.json();if(j.error)throw new Error(j.error.info);for(const p of Object.values(j.query?.pages||{}))pag[p.pageid]={...pag[p.pageid],...p};sigue=j.continue;if(sigue?.gsroffset&&!sigue.iistart&&!sigue.iicontinue)break;}
+ const pag={};let sigue={},ocupado=0;
+ for(let v=0;v<18&&sigue;v++){const r=await pedir("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({...sigue,action:"query",format:"json",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"30",prop:"imageinfo",iiprop:"url|size|extmetadata|mime",iiextmetadatafilter:"Artist|LicenseShortName",iiurlwidth:"1280"}));
+  const j=await r.json();if(j.error){if(/busy|try again/i.test(j.error.info)&&++ocupado<6){await espera(9000);continue;}throw new Error(j.error.info);}for(const p of Object.values(j.query?.pages||{}))pag[p.pageid]={...pag[p.pageid],...p};sigue=j.continue;if(sigue?.gsroffset&&!sigue.iistart&&!sigue.iicontinue)break;}
  return Object.values(pag).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0]||{},m=i.extmetadata||{};
   return {titulo:p.title,thumb:i.thumburl,pagina:i.descriptionurl,ancho:i.width,alto:i.height,mime:i.mime,autor:limpiar(m.Artist?.value).slice(0,80)||"Wikimedia Commons",licencia:limpiar(m.LicenseShortName?.value)};
  }).filter(f=>f.thumb&&/jpe?g/i.test(f.mime||"")&&f.ancho>=700&&f.ancho>=f.alto&&/(CC|Public domain|PD)/i.test(f.licencia)&&re.test(f.titulo)
@@ -46,20 +48,24 @@ async function main(){
   console.log("Noticias:",lista.length);
  }
  const fp=existsSync("data/fotos.json")?JSON.parse(readFileSync("data/fotos.json","utf8")):null;
- const dias=(fp?.fotos?.length||0)>=8?7:.25; // si quedaron pocas, reintenta a las 6 horas
- if(fp?.v===4&&fp.fecha&&Date.now()-new Date(fp.fecha)<dias*864e5&&process.env.FORZAR_FOTOS!=="1")return;
+ // Las fotos que ya sirven se quedan; solo se buscan los temas que tengan menos de 2
+ const forzar=process.env.FORZAR_FOTOS==="1";
+ const out=forzar?[]:(fp?.fotos||[]).filter(f=>existsSync(f.archivo)&&!VETADAS.test(f.titulo));
+ const faltan=t=>out.filter(f=>f.tema===t).length<2;
+ if(!FOTOS.some(f=>faltan(f[1])))return;
  mkdirSync("fotos/web",{recursive:true});
- const out=[],usados=new Set(),fallos=[],cuenta=[];
- for(const [q,tema,re] of FOTOS){try{
-  let n=out.filter(x=>x.tema===tema).length;const c=await buscarFotos(q,re);cuenta.push(q+": "+c.length);for(const f of c){ if(n>=2||usados.has(f.titulo))continue;
+ const antes=out.length,usados=new Set(out.map(f=>f.titulo)),fallos=[];
+ for(const [q,tema,re] of FOTOS){if(!faltan(tema))continue;try{
+  for(const f of await buscarFotos(q,re)){
+   const titulo=f.titulo.replace(/^File:|\.jpe?g$/gi,"");
+   if(!faltan(tema))break;if(usados.has(titulo)||VETADAS.test(titulo))continue;
    let r;try{await espera(2500);r=await pedir(f.thumb);}catch(e){fallos.push(tema+": "+e.message);continue;}
-   usados.add(f.titulo);n++;const archivo=`fotos/web/${tema}-${n}.jpg`;
-   writeFileSync(archivo,Buffer.from(await r.arrayBuffer()));out.push({archivo,tema,titulo:f.titulo.replace(/^File:|\.jpe?g$/gi,""),autor:f.autor,licencia:f.licencia,pagina:f.pagina});}
+   usados.add(titulo);let k=1;while(out.some(x=>x.archivo===`fotos/web/${tema}-${k}.jpg`))k++;const archivo=`fotos/web/${tema}-${k}.jpg`;
+   writeFileSync(archivo,Buffer.from(await r.arrayBuffer()));out.push({archivo,tema,titulo,autor:f.autor,licencia:f.licencia,pagina:f.pagina});}
  }catch(e){console.error("Fotos:",q,e.message);fallos.push(tema+": "+e.message);}}
- console.log(cuenta);if(out.length<(fp?.fotos?.length||0)&&out.length<8){console.error("Se conservan las fotos anteriores",fallos);return;}
- if(!out.length)return;
+ console.log("Fallos:",fallos);if(!out.length||(out.length===antes&&!forzar))return;
  for(const a of readdirSync("fotos/web"))if(!out.some(f=>f.archivo.endsWith("/"+a)))rmSync("fotos/web/"+a);
  try{execSync("command -v mogrify||(sudo apt-get update -qq&&sudo apt-get install -y -qq imagemagick)",{shell:"/bin/bash"});execSync("mogrify -resize '1100x1100>' -strip -quality 78 fotos/web/*.jpg",{shell:"/bin/bash"});}catch(e){console.error("ImageMagick:",e.message);}
- writeFileSync("data/fotos.json",JSON.stringify({v:4,fecha:new Date().toISOString(),fallos,cuenta,fotos:out},null,1));console.log("Fotos:",out.length);
+ writeFileSync("data/fotos.json",JSON.stringify({v:5,fecha:new Date().toISOString(),fotos:out},null,1));console.log("Fotos:",out.length);
 }
 if(process.argv[1]?.endsWith("robot.mjs"))await main();
