@@ -354,6 +354,6 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='busca'){busca=t.value;$('#filas').innerHTML=filas()}else if(t.id==='filtro'){filtro=t.value;$('#filas').innerHTML=filas()}else if(/^c\d/.test(t.id)){cv[t.id]=t.value;calcular()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='restaurar')return;const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{}if(!valido(d))return avisar(L('Ese archivo no es una copia de Búfalos Pro','That file is not a Búfalos Pro backup'));preguntar(L(`La copia trae ${d.an.length} animales y reemplaza lo que hay ahora. ¿Seguir?`,`The backup has ${d.an.length} animals and replaces what is here now. Continue?`),L('Recuperar','Restore'),()=>{db=norm(d);guardar();ir('hoy');avisar(L('Copia recuperada','Backup restored'))})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open&&['hoy','noticias'].includes(vista))traer()});
-(async()=>{idb=await abrir();const d=await leer();if(valido(d))db=norm(d);pintar();traer();try{navigator.storage?.persist?.()}catch{}
+(async()=>{idb=await abrir();const d=await leer();if(valido(d))db=norm(d);cargando=true;pintar();cargando=false;traer();try{navigator.storage?.persist?.()}catch{}
  if('serviceWorker'in navigator&&/^(localhost|.*\.(netlify\.app|github\.io))$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 }
