@@ -2,7 +2,8 @@
 import { writeFileSync, readFileSync, existsSync, mkdirSync, rmSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
 const BUSQUEDAS=[["búfalos ganadería Colombia","es"],["Asobúfalos","es"],["precio búfalos subasta","es"],["leche de búfala","es"],["bufalinos ICA","es"],["bufaleros Córdoba OR Sucre OR Antioquia OR Santander","es"],["water buffalo farming","en"],["buffalo milk mozzarella producers","en"]];
-const FOTOS=[["Murrah buffalo","murrah",/murrah/i],["Italian Mediterranean buffalo","mediterranea",/mediterran|bufal[ae]|italian/i],["Jafarabadi buffalo","jafarabadi",/jaf+[ae]r+abadi/i],["Carabao Philippines","carabao",/carabao/i],["water buffalo calf","bucerro",/calf|calves/i],["water buffalo milking","ordeno",/milk/i],["water buffalo herd","hato",/buffalo/i],["water buffalo wallowing","bano",/buffalo/i],["búfalos de agua","colombia",/b[uú]falos?/i]];
+const B=/buffal|b[uú]fal|bufal|bubal|carabao|kerbau|kalabaw|murrah/i;
+const FOTOS=[["Murrah buffalo","murrah",/murrah/i],["Murrah","murrah",/murrah/i],["bufala mediterranea italiana","mediterranea",/buf[ae]l/i],["bufale Paestum OR Caserta OR Battipaglia","mediterranea",/bufal[aei]/i],["Italian water buffalo","mediterranea",/buffalo/i],["Jafarabadi buffalo","jafarabadi",/jaf+[ae]r+abadi/i],["carabao","carabao",/carabao|kalabaw/i],["buffalo calf India","bucerro",/cal(f|ves)|baby/i],["water buffalo calf","bucerro",/cal(f|ves)|baby/i],["milking buffalo","ordeno",/milk/i],["water buffalo herd","hato",B],["domestic water buffalo farm","hato",B],["water buffaloes bathing","bano",B],["water buffalo mud","bano",B],["búfalos de agua","colombia",/b[uú]falos?/i],["búfalo Colombia","colombia",/b[uú]falos?/i]];
 const UA={"User-Agent":"BufalosProBot/1.0 (Vibras Positivas HM; github.com/haroldco45/bufalos-pro)"};
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 // Wikimedia limita las descargas seguidas: va despacio y reintenta
@@ -25,11 +26,11 @@ async function noticias([q,idioma]){
  });
 }
 async function buscarFotos(q,re){
- const r=await pedir("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"20",prop:"imageinfo",iiprop:"url|size|extmetadata|mime",iiurlwidth:"1280"}));
- return Object.values((await r.json()).query?.pages||{}).map(p=>{const i=p.imageinfo?.[0]||{},m=i.extmetadata||{};
+ const r=await pedir("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"50",prop:"imageinfo",iiprop:"url|size|extmetadata|mime",iiurlwidth:"1280"}));
+ return Object.values((await r.json()).query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0]||{},m=i.extmetadata||{};
   return {titulo:p.title,thumb:i.thumburl,pagina:i.descriptionurl,ancho:i.width,alto:i.height,mime:i.mime,autor:limpiar(m.Artist?.value).slice(0,80)||"Wikimedia Commons",licencia:limpiar(m.LicenseShortName?.value)};
- }).filter(f=>f.thumb&&/jpe?g/i.test(f.mime||"")&&f.ancho>=900&&f.ancho>f.alto*1.1&&/(CC|Public domain|PD)/i.test(f.licencia)&&re.test(f.titulo)
-  &&!/map|logo|drawing|painting|stamp|statue|skull|syncerus|cape|bison|new york|N\.?Y|station|slaughter|carcass|curry|cheese|museum|african/i.test(f.titulo));
+ }).filter(f=>f.thumb&&/jpe?g/i.test(f.mime||"")&&f.ancho>=700&&f.ancho>=f.alto&&/(CC|Public domain|PD)/i.test(f.licencia)&&re.test(f.titulo)
+  &&!/\b(map|logo|drawing|painting|stamp|statue|sculpture|skull|skeleton|syncerus|cape|african|africa|bison|wild|zoo|bill|new york|ny|slaughter\w*|carcass|curry|cheese|mozzarella|museum|beetle|toy|poster|coin|festival|race|racing|fight\w*)\b/i.test(f.titulo));
 }
 async function main(){
  const prev=existsSync("data/noticias.json")?JSON.parse(readFileSync("data/noticias.json","utf8")):{noticias:[]};
@@ -44,11 +45,11 @@ async function main(){
  }
  const fp=existsSync("data/fotos.json")?JSON.parse(readFileSync("data/fotos.json","utf8")):null;
  const dias=(fp?.fotos?.length||0)>=8?7:.25; // si quedaron pocas, reintenta a las 6 horas
- if(fp?.v===2&&fp.fecha&&Date.now()-new Date(fp.fecha)<dias*864e5&&process.env.FORZAR_FOTOS!=="1")return;
+ if(fp?.v===3&&fp.fecha&&Date.now()-new Date(fp.fecha)<dias*864e5&&process.env.FORZAR_FOTOS!=="1")return;
  mkdirSync("fotos/web",{recursive:true});
  const out=[],usados=new Set(),fallos=[];
  for(const [q,tema,re] of FOTOS){try{
-  let n=0;for(const f of await buscarFotos(q,re)){ if(n>=2||usados.has(f.titulo))continue;
+  let n=out.filter(x=>x.tema===tema).length;const c=await buscarFotos(q,re);console.log(q,c.length);for(const f of c){ if(n>=2||usados.has(f.titulo))continue;
    let r;try{await espera(2500);r=await pedir(f.thumb);}catch(e){fallos.push(tema+": "+e.message);continue;}
    usados.add(f.titulo);n++;const archivo=`fotos/web/${tema}-${n}.jpg`;
    writeFileSync(archivo,Buffer.from(await r.arrayBuffer()));out.push({archivo,tema,titulo:f.titulo.replace(/^File:|\.jpe?g$/gi,""),autor:f.autor,licencia:f.licencia,pagina:f.pagina});}
@@ -57,6 +58,6 @@ async function main(){
  if(!out.length)return;
  for(const a of readdirSync("fotos/web"))if(!out.some(f=>f.archivo.endsWith("/"+a)))rmSync("fotos/web/"+a);
  try{execSync("command -v mogrify||(sudo apt-get update -qq&&sudo apt-get install -y -qq imagemagick)",{shell:"/bin/bash"});execSync("mogrify -resize '1100x1100>' -strip -quality 78 fotos/web/*.jpg",{shell:"/bin/bash"});}catch(e){console.error("ImageMagick:",e.message);}
- writeFileSync("data/fotos.json",JSON.stringify({v:2,fecha:new Date().toISOString(),fallos,fotos:out},null,1));console.log("Fotos:",out.length);
+ writeFileSync("data/fotos.json",JSON.stringify({v:3,fecha:new Date().toISOString(),fallos,fotos:out},null,1));console.log("Fotos:",out.length);
 }
 if(process.argv[1]?.endsWith("robot.mjs"))await main();
