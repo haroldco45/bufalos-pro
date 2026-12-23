@@ -1,0 +1,56 @@
+// Robot de Búfalos Pro (Vibras Positivas HM): noticias cada 30 minutos y fotos reales de Wikimedia Commons cada 7 días.
+import { writeFileSync, readFileSync, existsSync, mkdirSync, rmSync, readdirSync } from "node:fs";
+import { execSync } from "node:child_process";
+const BUSQUEDAS=[["búfalos ganadería Colombia","es"],["Asobúfalos","es"],["precio búfalos subasta","es"],["leche de búfala","es"],["bufalinos ICA","es"],["bufaleros Córdoba OR Sucre OR Antioquia OR Santander","es"],["water buffalo farming","en"],["buffalo milk mozzarella producers","en"]];
+const FOTOS=[["Murrah buffalo","murrah",/murrah/i],["Italian Mediterranean buffalo","mediterranea",/mediterran|bufal[ae]|italian/i],["Jafarabadi buffalo","jafarabadi",/jaf+[ae]r+abadi/i],["Carabao Philippines","carabao",/carabao/i],["water buffalo calf","bucerro",/calf|calves/i],["water buffalo milking","ordeno",/milk/i],["water buffalo herd","hato",/buffalo/i],["water buffalo wallowing","bano",/buffalo/i],["búfalos de agua","colombia",/b[uú]falos?/i]];
+const UA={"User-Agent":"BufalosProBot/1.0 (Vibras Positivas HM; github.com/haroldco45/bufalos-pro)"};
+const hora=()=>new Date().toLocaleString("sv-SE",{timeZone:"America/Bogota"}).replace(" ","T")+"-05:00";
+const limpiar=s=>(s||"").replace(/<!\[CDATA\[|\]\]>/g,"").replace(/<[^>]+>/g,"").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").trim();
+const tag=(x,t)=>{const m=x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`));return m?limpiar(m[1]):"";};
+export const sirve=t=>/b[uú]fal[oa]s?\b|bufalin|bufaler|asob[uú]falos|bucerr|water buffalo|buffalo (milk|farm|meat|calf|herd|cheese|mozzarella)|murrah/i.test(t)
+ &&!/buffalo bill|bills|sabres|buffalo wild|buffalo wings|nueva york|new york|N\.?Y\.?\b|bisonte|bison|grill|f[uú]tbol|baloncesto|rugby|receta|recipe|cape buffalo|b[uú]falo africano|cacer[ií]a/i.test(t);
+async function noticias([q,idioma]){
+ const en=idioma==="en";
+ const r=await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q+" when:30d")}&hl=${en?"en-US":"es-419"}&gl=${en?"US":"CO"}&ceid=${en?"US:en":"CO:es-419"}`,{headers:UA});
+ if(!r.ok)throw new Error(q+" "+r.status);
+ return [...(await r.text()).matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0,12).map(([,it])=>{
+  const fuente=tag(it,"source");let titulo=tag(it,"title");
+  if(fuente&&titulo.endsWith(" - "+fuente))titulo=titulo.slice(0,-(fuente.length+3));
+  return {titulo,enlace:tag(it,"link"),fuente,fecha:new Date(tag(it,"pubDate")).toISOString(),idioma};
+ });
+}
+async function buscarFotos(q,re){
+ const r=await fetch("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"20",prop:"imageinfo",iiprop:"url|size|extmetadata|mime",iiurlwidth:"1280"}),{headers:UA});
+ if(!r.ok)throw new Error("commons "+r.status);
+ return Object.values((await r.json()).query?.pages||{}).map(p=>{const i=p.imageinfo?.[0]||{},m=i.extmetadata||{};
+  return {titulo:p.title,thumb:i.thumburl,pagina:i.descriptionurl,ancho:i.width,alto:i.height,mime:i.mime,autor:limpiar(m.Artist?.value).slice(0,80)||"Wikimedia Commons",licencia:limpiar(m.LicenseShortName?.value)};
+ }).filter(f=>f.thumb&&/jpe?g/i.test(f.mime||"")&&f.ancho>=900&&f.ancho>f.alto*1.1&&/(CC|Public domain|PD)/i.test(f.licencia)&&re.test(f.titulo)
+  &&!/map|logo|drawing|painting|stamp|statue|skull|syncerus|cape|bison|new york|N\.?Y|station|slaughter|carcass|curry|cheese|museum|african/i.test(f.titulo));
+}
+async function main(){
+ const prev=existsSync("data/noticias.json")?JSON.parse(readFileSync("data/noticias.json","utf8")):{noticias:[]};
+ const nuevas=[];
+ for(const b of BUSQUEDAS){try{nuevas.push(...await noticias(b));}catch(e){console.error("Noticias:",e.message);}}
+ if(nuevas.length){
+  const vistos=new Set(),limite=Date.now()-45*864e5;
+  const lista=[...nuevas,...(prev.noticias||[])].filter(n=>{const k=n.titulo.toLowerCase();return sirve(n.titulo)&&new Date(n.fecha)>limite&&!vistos.has(k)&&vistos.add(k);})
+   .sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,40);
+  writeFileSync("data/noticias.json",JSON.stringify({actualizado:hora(),noticias:lista},null,1));
+  console.log("Noticias:",lista.length);
+ }
+ const fp=existsSync("data/fotos.json")?JSON.parse(readFileSync("data/fotos.json","utf8")):null;
+ if(fp?.fecha&&Date.now()-new Date(fp.fecha)<7*864e5&&process.env.FORZAR_FOTOS!=="1")return;
+ mkdirSync("fotos/web",{recursive:true});
+ const out=[],usados=new Set();
+ for(const [q,tema,re] of FOTOS){try{
+  let n=0;for(const f of await buscarFotos(q,re)){ if(n>=2||usados.has(f.titulo))continue;
+   const r=await fetch(f.thumb,{headers:UA});if(!r.ok)continue;
+   usados.add(f.titulo);n++;const archivo=`fotos/web/${tema}-${n}.jpg`;
+   writeFileSync(archivo,Buffer.from(await r.arrayBuffer()));out.push({archivo,tema,titulo:f.titulo.replace(/^File:|\.jpe?g$/gi,""),autor:f.autor,licencia:f.licencia,pagina:f.pagina});}
+ }catch(e){console.error("Fotos:",q,e.message);}}
+ if(!out.length)return;
+ for(const a of readdirSync("fotos/web"))if(!out.some(f=>f.archivo.endsWith("/"+a)))rmSync("fotos/web/"+a);
+ try{execSync("command -v mogrify||(sudo apt-get update -qq&&sudo apt-get install -y -qq imagemagick)",{shell:"/bin/bash"});execSync("mogrify -resize '1100x1100>' -strip -quality 78 fotos/web/*.jpg",{shell:"/bin/bash"});}catch(e){console.error("ImageMagick:",e.message);}
+ writeFileSync("data/fotos.json",JSON.stringify({v:1,fecha:new Date().toISOString(),fotos:out},null,1));console.log("Fotos:",out.length);
+}
+if(process.argv[1]?.endsWith("robot.mjs"))await main();
