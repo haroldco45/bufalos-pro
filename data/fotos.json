@@ -1,6 +1,7 @@
 {
- "v": 1,
- "fecha": "2026-12-23T22:23:59.273Z",
+ "v": 2,
+ "fecha": "2026-12-23T22:25:18.831Z",
+ "fallos": [],
  "fotos": [
   {
    "archivo": "fotos/web/jafarabadi-1.jpg",
@@ -9,6 +10,22 @@
    "autor": "संतोष गोरे",
    "licencia": "CC BY-SA 4.0",
    "pagina": "https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg"
+  },
+  {
+   "archivo": "fotos/web/hato-1.jpg",
+   "tema": "hato",
+   "titulo": "Wild water buffalo Lunugamvehera",
+   "autor": "Mammalwatcher",
+   "licencia": "CC0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Wild_water_buffalo_Lunugamvehera.JPG"
+  },
+  {
+   "archivo": "fotos/web/hato-2.jpg",
+   "tema": "hato",
+   "titulo": "Asian water buffalo herd at the zoo",
+   "autor": "Shadow Ayush",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Asian_water_buffalo_herd_at_the_zoo.jpg"
   }
  ]
 }
