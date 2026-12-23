@@ -1,26 +1,6 @@
 {
- "v": 4,
- "fecha": "2026-12-23T22:32:11.337Z",
- "fallos": [
-  "murrah: Search is currently too busy. Please try again later.",
-  "murrah: Search is currently too busy. Please try again later.",
-  "mediterranea: Search is currently too busy. Please try again later.",
-  "mediterranea: Search is currently too busy. Please try again later.",
-  "mediterranea: Search is currently too busy. Please try again later.",
-  "jafarabadi: Search is currently too busy. Please try again later.",
-  "carabao: Search is currently too busy. Please try again later.",
-  "bucerro: Search is currently too busy. Please try again later.",
-  "hato: Search is currently too busy. Please try again later.",
-  "hato: Search is currently too busy. Please try again later.",
-  "bano: Search is currently too busy. Please try again later.",
-  "bano: Search is currently too busy. Please try again later.",
-  "colombia: Search is currently too busy. Please try again later.",
-  "colombia: Search is currently too busy. Please try again later."
- ],
- "cuenta": [
-  "water buffalo calf: 27",
-  "milking buffalo: 24"
- ],
+ "v": 5,
+ "fecha": "2026-12-23T22:35:02.445Z",
  "fotos": [
   {
    "archivo": "fotos/web/bucerro-1.jpg",
@@ -53,6 +33,110 @@
    "autor": "Mike Prince from Bangalore, India",
    "licencia": "CC BY 2.0",
    "pagina": "https://commons.wikimedia.org/wiki/File:Milking_the_Buffalo_(35571241665).jpg"
+  },
+  {
+   "archivo": "fotos/web/murrah-1.jpg",
+   "tema": "murrah",
+   "titulo": "Murrah buffalo - 01",
+   "autor": "Oleg Yunakov",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Murrah_buffalo_-_01.jpg"
+  },
+  {
+   "archivo": "fotos/web/murrah-2.jpg",
+   "tema": "murrah",
+   "titulo": "Murrah buffalo - 02",
+   "autor": "Oleg Yunakov",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Murrah_buffalo_-_02.jpg"
+  },
+  {
+   "archivo": "fotos/web/mediterranea-1.jpg",
+   "tema": "mediterranea",
+   "titulo": "Bufale - Tenuta Vannulo - Capaccio 09",
+   "autor": "Laurentius",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Bufale_-_Tenuta_Vannulo_-_Capaccio_09.jpg"
+  },
+  {
+   "archivo": "fotos/web/mediterranea-2.jpg",
+   "tema": "mediterranea",
+   "titulo": "Bufala Agro Pontino",
+   "autor": "http://it.wikipedia.org/wiki/Utente:Caramella90",
+   "licencia": "Public domain",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Bufala_Agro_Pontino.JPG"
+  },
+  {
+   "archivo": "fotos/web/jafarabadi-1.jpg",
+   "tema": "jafarabadi",
+   "titulo": "Jafarabadi buffalo in village",
+   "autor": "संतोष गोरे",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg"
+  },
+  {
+   "archivo": "fotos/web/carabao-1.jpg",
+   "tema": "carabao",
+   "titulo": "Carabao March 2014",
+   "autor": "Pierre Theze",
+   "licencia": "CC BY-SA 3.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Carabao_March_2014.jpg"
+  },
+  {
+   "archivo": "fotos/web/carabao-2.jpg",
+   "tema": "carabao",
+   "titulo": "San Vicente, Carabao, Buffalo, Palawan, Philippines",
+   "autor": "Vyacheslav Argenberg",
+   "licencia": "CC BY 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:San_Vicente,_Carabao,_Buffalo,_Palawan,_Philippines.jpg"
+  },
+  {
+   "archivo": "fotos/web/hato-1.jpg",
+   "tema": "hato",
+   "titulo": "Unknown (Chinese) - Water Buffaloes and Herd Boys - 31.284 - Detroit Institute of Arts",
+   "autor": "anonymous",
+   "licencia": "Public domain",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Unknown_(Chinese)_-_Water_Buffaloes_and_Herd_Boys_-_31.284_-_Detroit_Institute_of_Arts.jpg"
+  },
+  {
+   "archivo": "fotos/web/hato-2.jpg",
+   "tema": "hato",
+   "titulo": "Buffalo Herd in Nijhum Dwip",
+   "autor": "Emonkhan",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Buffalo_Herd_in_Nijhum_Dwip.jpg"
+  },
+  {
+   "archivo": "fotos/web/bano-1.jpg",
+   "tema": "bano",
+   "titulo": "Two water buffaloes bathing at golden hour",
+   "autor": "Basile Morin",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Two_water_buffaloes_bathing_at_golden_hour.jpg"
+  },
+  {
+   "archivo": "fotos/web/bano-2.jpg",
+   "tema": "bano",
+   "titulo": "Two water buffaloes bathing at sunset",
+   "autor": "Basile Morin",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Two_water_buffaloes_bathing_at_sunset.jpg"
+  },
+  {
+   "archivo": "fotos/web/colombia-1.jpg",
+   "tema": "colombia",
+   "titulo": "Búfalos de agua en Ruiz de Montoya",
+   "autor": "Horacio Cambeiro",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:B%C3%BAfalos_de_agua_en_Ruiz_de_Montoya.jpg"
+  },
+  {
+   "archivo": "fotos/web/colombia-2.jpg",
+   "tema": "colombia",
+   "titulo": "Búfalos de agua en Ruiz de Montoya (95075)",
+   "autor": "Horacio Cambeiro",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:B%C3%BAfalos_de_agua_en_Ruiz_de_Montoya_(95075).jpg"
   }
  ]
 }
