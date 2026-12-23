@@ -1,31 +1,58 @@
 {
- "v": 2,
- "fecha": "2026-12-23T22:25:18.831Z",
- "fallos": [],
+ "v": 4,
+ "fecha": "2026-12-23T22:32:11.337Z",
+ "fallos": [
+  "murrah: Search is currently too busy. Please try again later.",
+  "murrah: Search is currently too busy. Please try again later.",
+  "mediterranea: Search is currently too busy. Please try again later.",
+  "mediterranea: Search is currently too busy. Please try again later.",
+  "mediterranea: Search is currently too busy. Please try again later.",
+  "jafarabadi: Search is currently too busy. Please try again later.",
+  "carabao: Search is currently too busy. Please try again later.",
+  "bucerro: Search is currently too busy. Please try again later.",
+  "hato: Search is currently too busy. Please try again later.",
+  "hato: Search is currently too busy. Please try again later.",
+  "bano: Search is currently too busy. Please try again later.",
+  "bano: Search is currently too busy. Please try again later.",
+  "colombia: Search is currently too busy. Please try again later.",
+  "colombia: Search is currently too busy. Please try again later."
+ ],
+ "cuenta": [
+  "water buffalo calf: 27",
+  "milking buffalo: 24"
+ ],
  "fotos": [
   {
-   "archivo": "fotos/web/jafarabadi-1.jpg",
-   "tema": "jafarabadi",
-   "titulo": "Jafarabadi buffalo in village",
-   "autor": "संतोष गोरे",
+   "archivo": "fotos/web/bucerro-1.jpg",
+   "tema": "bucerro",
+   "titulo": "Bubalus bubalis (water buffalo) calf, looking at the viewer, the feet in a pond, in Laos",
+   "autor": "Basile Morin",
    "licencia": "CC BY-SA 4.0",
-   "pagina": "https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg"
+   "pagina": "https://commons.wikimedia.org/wiki/File:Bubalus_bubalis_(water_buffalo)_calf,_looking_at_the_viewer,_the_feet_in_a_pond,_in_Laos.jpg"
   },
   {
-   "archivo": "fotos/web/hato-1.jpg",
-   "tema": "hato",
-   "titulo": "Wild water buffalo Lunugamvehera",
-   "autor": "Mammalwatcher",
-   "licencia": "CC0",
-   "pagina": "https://commons.wikimedia.org/wiki/File:Wild_water_buffalo_Lunugamvehera.JPG"
+   "archivo": "fotos/web/bucerro-2.jpg",
+   "tema": "bucerro",
+   "titulo": "Water buffalo calf suckling, near Mehsana, Gujarat, India, 2",
+   "autor": "Yann Forget",
+   "licencia": "CC BY-SA 4.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Water_buffalo_calf_suckling,_near_Mehsana,_Gujarat,_India,_2.jpg"
   },
   {
-   "archivo": "fotos/web/hato-2.jpg",
-   "tema": "hato",
-   "titulo": "Asian water buffalo herd at the zoo",
-   "autor": "Shadow Ayush",
+   "archivo": "fotos/web/ordeno-1.jpg",
+   "tema": "ordeno",
+   "titulo": "Buffalo Milk",
+   "autor": "AdeelChoudhary",
    "licencia": "CC BY-SA 4.0",
-   "pagina": "https://commons.wikimedia.org/wiki/File:Asian_water_buffalo_herd_at_the_zoo.jpg"
+   "pagina": "https://commons.wikimedia.org/wiki/File:Buffalo_Milk.jpg"
+  },
+  {
+   "archivo": "fotos/web/ordeno-2.jpg",
+   "tema": "ordeno",
+   "titulo": "Milking the Buffalo (35571241665)",
+   "autor": "Mike Prince from Bangalore, India",
+   "licencia": "CC BY 2.0",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Milking_the_Buffalo_(35571241665).jpg"
   }
  ]
 }
