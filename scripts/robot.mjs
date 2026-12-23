@@ -26,8 +26,10 @@ async function noticias([q,idioma]){
  });
 }
 async function buscarFotos(q,re){
- const r=await pedir("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({action:"query",format:"json",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"50",prop:"imageinfo",iiprop:"url|size|extmetadata|mime",iiurlwidth:"1280"}));
- return Object.values((await r.json()).query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0]||{},m=i.extmetadata||{};
+ const pag={};let sigue={};
+ for(let v=0;v<12&&sigue;v++){const r=await pedir("https://commons.wikimedia.org/w/api.php?"+new URLSearchParams({...sigue,action:"query",format:"json",generator:"search",gsrsearch:q+" filetype:bitmap",gsrnamespace:"6",gsrlimit:"30",prop:"imageinfo",iiprop:"url|size|extmetadata|mime",iiextmetadatafilter:"Artist|LicenseShortName",iiurlwidth:"1280"}));
+  const j=await r.json();if(j.error)throw new Error(j.error.info);for(const p of Object.values(j.query?.pages||{}))pag[p.pageid]={...pag[p.pageid],...p};sigue=j.continue;if(sigue?.gsroffset&&!sigue.iistart&&!sigue.iicontinue)break;}
+ return Object.values(pag).sort((a,b)=>a.index-b.index).map(p=>{const i=p.imageinfo?.[0]||{},m=i.extmetadata||{};
   return {titulo:p.title,thumb:i.thumburl,pagina:i.descriptionurl,ancho:i.width,alto:i.height,mime:i.mime,autor:limpiar(m.Artist?.value).slice(0,80)||"Wikimedia Commons",licencia:limpiar(m.LicenseShortName?.value)};
  }).filter(f=>f.thumb&&/jpe?g/i.test(f.mime||"")&&f.ancho>=700&&f.ancho>=f.alto&&/(CC|Public domain|PD)/i.test(f.licencia)&&re.test(f.titulo)
   &&!/\b(map|logo|drawing|painting|stamp|statue|sculpture|skull|skeleton|syncerus|cape|african|africa|bison|wild|zoo|bill|new york|ny|slaughter\w*|carcass|curry|cheese|mozzarella|museum|beetle|toy|poster|coin|festival|race|racing|fight\w*)\b/i.test(f.titulo));
@@ -45,19 +47,19 @@ async function main(){
  }
  const fp=existsSync("data/fotos.json")?JSON.parse(readFileSync("data/fotos.json","utf8")):null;
  const dias=(fp?.fotos?.length||0)>=8?7:.25; // si quedaron pocas, reintenta a las 6 horas
- if(fp?.v===3&&fp.fecha&&Date.now()-new Date(fp.fecha)<dias*864e5&&process.env.FORZAR_FOTOS!=="1")return;
+ if(fp?.v===4&&fp.fecha&&Date.now()-new Date(fp.fecha)<dias*864e5&&process.env.FORZAR_FOTOS!=="1")return;
  mkdirSync("fotos/web",{recursive:true});
- const out=[],usados=new Set(),fallos=[];
+ const out=[],usados=new Set(),fallos=[],cuenta=[];
  for(const [q,tema,re] of FOTOS){try{
-  let n=out.filter(x=>x.tema===tema).length;const c=await buscarFotos(q,re);console.log(q,c.length);for(const f of c){ if(n>=2||usados.has(f.titulo))continue;
+  let n=out.filter(x=>x.tema===tema).length;const c=await buscarFotos(q,re);cuenta.push(q+": "+c.length);for(const f of c){ if(n>=2||usados.has(f.titulo))continue;
    let r;try{await espera(2500);r=await pedir(f.thumb);}catch(e){fallos.push(tema+": "+e.message);continue;}
    usados.add(f.titulo);n++;const archivo=`fotos/web/${tema}-${n}.jpg`;
    writeFileSync(archivo,Buffer.from(await r.arrayBuffer()));out.push({archivo,tema,titulo:f.titulo.replace(/^File:|\.jpe?g$/gi,""),autor:f.autor,licencia:f.licencia,pagina:f.pagina});}
  }catch(e){console.error("Fotos:",q,e.message);fallos.push(tema+": "+e.message);}}
- if(out.length<(fp?.fotos?.length||0)&&out.length<8){console.error("Se conservan las fotos anteriores",fallos);return;}
+ console.log(cuenta);if(out.length<(fp?.fotos?.length||0)&&out.length<8){console.error("Se conservan las fotos anteriores",fallos);return;}
  if(!out.length)return;
  for(const a of readdirSync("fotos/web"))if(!out.some(f=>f.archivo.endsWith("/"+a)))rmSync("fotos/web/"+a);
  try{execSync("command -v mogrify||(sudo apt-get update -qq&&sudo apt-get install -y -qq imagemagick)",{shell:"/bin/bash"});execSync("mogrify -resize '1100x1100>' -strip -quality 78 fotos/web/*.jpg",{shell:"/bin/bash"});}catch(e){console.error("ImageMagick:",e.message);}
- writeFileSync("data/fotos.json",JSON.stringify({v:3,fecha:new Date().toISOString(),fallos,fotos:out},null,1));console.log("Fotos:",out.length);
+ writeFileSync("data/fotos.json",JSON.stringify({v:4,fecha:new Date().toISOString(),fallos,cuenta,fotos:out},null,1));console.log("Fotos:",out.length);
 }
 if(process.argv[1]?.endsWith("robot.mjs"))await main();
