@@ -176,7 +176,7 @@ function vHoy(){
    <div><h2>${L('Lo último','Latest news')}</h2>${lista(n)}<button data-v="noticias">${L('Ver todas','See all')}</button></div></div></section>`;
 }
 const lista=n=>n.length?`<ul class="lista">${n.map(x=>`<li><a href="${/^https?:/.test(x.enlace)?esc(x.enlace):'#'}" target="_blank" rel="noopener"><b>${esc(x.titulo)}</b></a><br><small>${esc(x.fuente)} · ${hace(x.fecha)}</small></li>`).join('')}</ul>`:`<p class="mut">${cargando?L('Buscando noticias…','Looking for news…'):L('No hay noticias guardadas. Toque Actualizar cuando tenga señal.','No saved news. Tap Refresh when you have signal.')}</p>`;
-const hace=f=>{const h=Math.max(0,(Date.now()-new Date(f))/36e5);return h<1?L('hace menos de una hora','under an hour ago'):h<24?L(`hace ${Math.floor(h)} h`,`${Math.floor(h)} h ago`):L(`hace ${Math.floor(h/24)} días`,`${Math.floor(h/24)} days ago`)};
+const hace=f=>{const h=Math.max(0,(Date.now()-new Date(f))/36e5);return h<1?L('hace menos de una hora','under an hour ago'):h<24?L(`hace ${Math.floor(h)} h`,`${Math.floor(h)} h ago`):h<48?L('ayer','yesterday'):L(`hace ${Math.floor(h/24)} días`,`${Math.floor(h/24)} days ago`)};
 
 function vHato(){
   if(ficha&&por(ficha))return vFicha(por(ficha));
