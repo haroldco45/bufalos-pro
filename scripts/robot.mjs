@@ -1,4 +1,4 @@
-// Robot de Búfalos Pro (Vibras Positivas HM): noticias cada 30 minutos y fotos reales de Wikimedia Commons cada 7 días.
+// Robot de Búfalos Pro (Vibras Positivas HM): noticias cada 30 minutos ; las fotos de Wikimedia Commons ya están revisadas y fijas.
 import { writeFileSync, readFileSync, existsSync, mkdirSync, rmSync, readdirSync } from "node:fs";
 import { execSync } from "node:child_process";
 const BUSQUEDAS=[["búfalos ganadería Colombia","es"],["Asobúfalos","es"],["precio búfalos subasta","es"],["leche de búfala","es"],["bufalinos ICA","es"],["bufaleros Córdoba OR Sucre OR Antioquia OR Santander","es"],["water buffalo farming","en"],["buffalo milk mozzarella producers","en"]];
@@ -48,6 +48,8 @@ async function main(){
   console.log("Noticias:",lista.length);
  }
  const fp=existsSync("data/fotos.json")?JSON.parse(readFileSync("data/fotos.json","utf8")):null;
+ // Fotos ya revisadas a mano: no se tocan, salvo que se pida con forzar_fotos=1
+ if(fp?.revisadas&&process.env.FORZAR_FOTOS!=="1")return;
  // Las fotos que ya sirven se quedan; solo se buscan los temas que tengan menos de 2
  const forzar=process.env.FORZAR_FOTOS==="1";
  const out=forzar?[]:(fp?.fotos||[]).filter(f=>existsSync(f.archivo)&&!VETADAS.test(f.titulo));

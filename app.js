@@ -162,7 +162,7 @@ const detalle=e=>[e.res&&{P:L('Preñada','Pregnant'),V:L('Vacía','Open'),viva:L
 /* ---------- Vistas ---------- */
 let vista='hoy',sub='animales',ficha=null,modulo=null,filtro='todos',busca='',noticias=null,fotos=[],cargando=false;
 const foto=t=>fotos.find(f=>f.tema===t);
-const src=f=>RAW+f.archivo;
+const src=f=>f.archivo;
 
 function vHoy(){
   const A=act(),av=avisos(),H=A.filter(a=>a.sexo==='H'),pre=H.filter(a=>repro(a).e==='prenada').length,lec=H.filter(a=>repro(a).lact).length;

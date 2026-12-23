@@ -75,28 +75,12 @@
    "pagina": "https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg"
   },
   {
-   "archivo": "fotos/web/carabao-1.jpg",
-   "tema": "carabao",
-   "titulo": "Carabao March 2014",
-   "autor": "Pierre Theze",
-   "licencia": "CC BY-SA 3.0",
-   "pagina": "https://commons.wikimedia.org/wiki/File:Carabao_March_2014.jpg"
-  },
-  {
    "archivo": "fotos/web/carabao-2.jpg",
    "tema": "carabao",
    "titulo": "San Vicente, Carabao, Buffalo, Palawan, Philippines",
    "autor": "Vyacheslav Argenberg",
    "licencia": "CC BY 4.0",
    "pagina": "https://commons.wikimedia.org/wiki/File:San_Vicente,_Carabao,_Buffalo,_Palawan,_Philippines.jpg"
-  },
-  {
-   "archivo": "fotos/web/hato-1.jpg",
-   "tema": "hato",
-   "titulo": "Unknown (Chinese) - Water Buffaloes and Herd Boys - 31.284 - Detroit Institute of Arts",
-   "autor": "anonymous",
-   "licencia": "Public domain",
-   "pagina": "https://commons.wikimedia.org/wiki/File:Unknown_(Chinese)_-_Water_Buffaloes_and_Herd_Boys_-_31.284_-_Detroit_Institute_of_Arts.jpg"
   },
   {
    "archivo": "fotos/web/hato-2.jpg",
@@ -138,5 +122,6 @@
    "licencia": "CC BY-SA 4.0",
    "pagina": "https://commons.wikimedia.org/wiki/File:B%C3%BAfalos_de_agua_en_Ruiz_de_Montoya_(95075).jpg"
   }
- ]
+ ],
+ "revisadas": true
 }
